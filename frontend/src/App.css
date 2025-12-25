@@ -1,0 +1,43 @@
+@import "tailwindcss";
+/* App-level styles and creative animations */
+
+/* Global hover transitions */
+* { transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease, opacity 200ms ease; }
+
+/* Cards lift on hover */
+.card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.08); }
+
+/* Subtle scale for buttons */
+.btn-hover:hover { transform: translateY(-1px) scale(1.02); }
+
+/* Link underline animation */
+.link-underline { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 100%; }
+.link-underline:hover { background-size: 100% 1px; }
+
+/* Hero background slow zoom animation */
+.hero-zoom-bg { animation: heroZoom 20s ease-in-out infinite alternate; }
+@keyframes heroZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* 3D tilt hover utility for cards */
+.tilt-container { perspective: 1000px; }
+.tilt-hover { transform-style: preserve-3d; will-change: transform; transform-origin: center; }
+.tilt-hover:hover { transform: rotateX(-6deg) rotateY(6deg) translateY(-2px) scale(1.01); box-shadow: 0 18px 32px rgba(0,0,0,0.12); }
+
+/* Hero text entrance + gentle float */
+.hero-animate { opacity: 0; animation: heroFadeUp 700ms ease-out forwards, heroFloat 6s ease-in-out 700ms infinite; }
+@keyframes heroFadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes heroFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Removed curved-menu experimental style; keeping things simple */
+
+/* Hero letter-by-letter animation */
+.hero-letter { display: inline-block; opacity: 0; transform: translateY(8px) scale(0.98); animation: letterIn 600ms ease-out forwards, letterBob 3.2s ease-in-out 600ms infinite; }
+@keyframes letterIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes letterBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* Hero slide crossfade easing */
+.hero-slide { transition: opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1), transform 3000ms linear; }

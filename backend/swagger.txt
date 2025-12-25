@@ -1,0 +1,911 @@
+# 5 Dollar Club API Documentation
+
+## Base URL
+```
+http://localhost:3001/api/v1
+```
+
+## Authentication
+All protected endpoints require a JWT token in the Authorization header:
+```
+Authorization: Bearer <your-jwt-token>
+```
+
+---
+
+## Authentication Endpoints
+
+### Register User
+**POST** `/auth/register`
+
+Register a new user account.
+
+**Request Body:**
+```json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "_id": "64f1a2b3c4d5e6f7g8h9i0j1",
+      "name": "John Doe",
+      "email": "john@example.com",
+      "role": "user",
+      "avatar": "",
+      "isActive": true,
+      "createdAt": "2023-09-01T10:00:00.000Z",
+      "updatedAt": "2023-09-01T10:00:00.000Z"
+    },
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
+}
+```
+
+**Error Responses:**
+- `400` - User already exists
+- `400` - Validation error
+
+---
+
+### Login User
+**POST** `/auth/login`
+
+Authenticate user and receive JWT token.
+
+**Request Body:**
+```json
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "_id": "64f1a2b3c4d5e6f7g8h9i0j1",
+      "name": "John Doe",
+      "email": "john@example.com",
+      "role": "user",
+      "avatar": "",
+      "isActive": true
+    },
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
+}
+```
+
+**Error Responses:**
+- `401` - Invalid credentials
+- `400` - Validation error
+
+---
+
+### Get Current User
+**GET** `/auth/me`
+
+Get current authenticated user information.
+
+**Headers:**
+```
+Authorization: Bearer <token>
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "_id": "64f1a2b3c4d5e6f7g8h9i0j1",
+      "name": "John Doe",
+      "email": "john@example.com",
+      "role": "user",
+      "avatar": "",
+      "isActive": true,
+      "createdAt": "2023-09-01T10:00:00.000Z",
+      "updatedAt": "2023-09-01T10:00:00.000Z"
+    }
+  }
+}
+```
+
+**Error Responses:**
+- `401` - Invalid or missing token
+
+---
+
+### Update Profile
+**PUT** `/auth/profile`
+
+Update user profile information.
+
+**Headers:**
+```
+Authorization: Bearer <token>
+```
+
+**Request Body:**
+```json
+{
+  "name": "John Smith",
+  "email": "johnsmith@example.com"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "_id": "64f1a2b3c4d5e6f7g8h9i0j1",
+      "name": "John Smith",
+      "email": "johnsmith@example.com",
+      "role": "user",
+      "avatar": "",
+      "isActive": true,
+      "createdAt": "2023-09-01T10:00:00.000Z",
+      "updatedAt": "2023-09-01T11:00:00.000Z"
+    }
+  }
+}
+```
+
+---
+
+### Logout
+**POST** `/auth/logout`
+
+Logout current user.
+
+**Headers:**
+```
+Authorization: Bearer <token>
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Logged out successfully."
+}
+```
+
+---
+
+## Blog Posts Endpoints
+
+### Get All Posts
+**GET** `/posts`
+
+Get paginated list of published posts with optional search.
+
+**Query Parameters:**
+- `page` (optional) - Page number (default: 1)
+- `limit` (optional) - Items per page (default: 12)
+- `search` (optional) - Search term
+- `sort` (optional) - Sort field (default: createdAt)
+- `order` (optional) - Sort order: asc/desc (default: desc)
+
+**Example:**
+```
+GET /posts?page=1&limit=10&search=windows&sort=createdAt&order=desc
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "count": 10,
+  "pagination": {
+    "next": {
+      "page": 2,
+      "limit": 10
+    },
+    "prev": {
+      "page": 1,
+      "limit": 10
+    }
+  },
+  "data": [
+    {
+      "_id": "64f1a2b3c4d5e6f7g8h9i0j2",
+      "title": "5 Quick Fixes for a Slow PC",
+      "slug": "5-quick-fixes-for-a-slow-pc",
+      "excerpt": "Simple steps to speed up your computer in minutes.",
+      "content": "<h2>Is your computer running slower than usual?</h2>...",
+      "coverImage": "https://picsum.photos/seed/pc1/800/400",
+      "author": {
+        "_id": "64f1a2b3c4d5e6f7g8h9i0j1",
+        "name": "Admin User",
+        "avatar": ""
+      },
+      "tags": ["Windows", "Performance", "Troubleshooting"],
+      "isPublished": true,
+      "isPopular": true,
+      "views": 150,
+      "createdAt": "2023-09-01T10:00:00.000Z",
+      "updatedAt": "2023-09-01T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+---
+
+### Get Popular Posts
+**GET** `/posts/popular`
+
+Get popular posts.
+
+**Query Parameters:**
+- `limit` (optional) - Number of posts (default: 6)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "count": 3,
+  "data": [
+    {
+      "_id": "64f1a2b3c4d5e6f7g8h9i0j2",
+      "title": "5 Quick Fixes for a Slow PC",
+      "excerpt": "Simple steps to speed up your computer in minutes.",
+      "coverImage": "https://picsum.photos/seed/pc1/800/400",
+      "author": {
+        "_id": "64f1a2b3c4d5e6f7g8h9i0j1",
+        "name": "Admin User",
+        "avatar": ""
+      },
+      "isPopular": true,
+      "views": 150,
+      "createdAt": "2023-09-01T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+---
+
+### Get Latest Posts
+**GET** `/posts/latest`
+
+Get latest posts.
+
+**Query Parameters:**
+- `limit` (optional) - Number of posts (default: 6)
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "count": 3,
+  "data": [
+    {
+      "_id": "64f1a2b3c4d5e6f7g8h9i0j3",
+      "title": "How to Stay Safe Online",
+      "excerpt": "Practical tips for browsing safely and avoiding scams.",
+      "coverImage": "https://picsum.photos/seed/security/800/400",
+      "author": {
+        "_id": "64f1a2b3c4d5e6f7g8h9i0j1",
+        "name": "Admin User",
+        "avatar": ""
+      },
+      "createdAt": "2023-09-01T12:00:00.000Z"
+    }
+  ]
+}
+```
+
+---
+
+### Get Single Post
+**GET** `/posts/:id`
+
+Get a single post by ID.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "64f1a2b3c4d5e6f7g8h9i0j2",
+    "title": "5 Quick Fixes for a Slow PC",
+    "slug": "5-quick-fixes-for-a-slow-pc",
+    "excerpt": "Simple steps to speed up your computer in minutes.",
+    "content": "<h2>Is your computer running slower than usual?</h2><p>Here are 5 quick fixes...</p>",
+    "coverImage": "https://picsum.photos/seed/pc1/800/400",
+    "author": {
+      "_id": "64f1a2b3c4d5e6f7g8h9i0j1",
+      "name": "Admin User",
+      "avatar": ""
+    },
+    "tags": ["Windows", "Performance", "Troubleshooting"],
+    "isPublished": true,
+    "isPopular": true,
+    "views": 151,
+    "createdAt": "2023-09-01T10:00:00.000Z",
+    "updatedAt": "2023-09-01T10:00:00.000Z"
+  }
+}
+```
+
+**Error Responses:**
+- `404` - Post not found
+
+---
+
+### Create Post (Admin Only)
+**POST** `/posts`
+
+Create a new blog post.
+
+**Headers:**
+```
+Authorization: Bearer <admin-token>
+```
+
+**Request Body:**
+```json
+{
+  "title": "New Blog Post Title",
+  "excerpt": "Brief description of the post content.",
+  "content": "<h2>Full HTML content here</h2><p>Detailed content...</p>",
+  "tags": ["Tag1", "Tag2"],
+  "isPublished": true,
+  "isPopular": false
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "64f1a2b3c4d5e6f7g8h9i0j4",
+    "title": "New Blog Post Title",
+    "slug": "new-blog-post-title",
+    "excerpt": "Brief description of the post content.",
+    "content": "<h2>Full HTML content here</h2><p>Detailed content...</p>",
+    "coverImage": "",
+    "author": "64f1a2b3c4d5e6f7g8h9i0j1",
+    "tags": ["Tag1", "Tag2"],
+    "isPublished": true,
+    "isPopular": false,
+    "views": 0,
+    "createdAt": "2023-09-01T14:00:00.000Z",
+    "updatedAt": "2023-09-01T14:00:00.000Z"
+  }
+}
+```
+
+---
+
+### Update Post (Admin Only)
+**PUT** `/posts/:id`
+
+Update an existing blog post.
+
+**Headers:**
+```
+Authorization: Bearer <admin-token>
+```
+
+**Request Body:**
+```json
+{
+  "title": "Updated Blog Post Title",
+  "excerpt": "Updated description.",
+  "content": "<h2>Updated content</h2>",
+  "tags": ["Updated", "Tags"],
+  "isPublished": true,
+  "isPopular": true
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "64f1a2b3c4d5e6f7g8h9i0j4",
+    "title": "Updated Blog Post Title",
+    "slug": "updated-blog-post-title",
+    "excerpt": "Updated description.",
+    "content": "<h2>Updated content</h2>",
+    "coverImage": "",
+    "author": "64f1a2b3c4d5e6f7g8h9i0j1",
+    "tags": ["Updated", "Tags"],
+    "isPublished": true,
+    "isPopular": true,
+    "views": 0,
+    "createdAt": "2023-09-01T14:00:00.000Z",
+    "updatedAt": "2023-09-01T15:00:00.000Z"
+  }
+}
+```
+
+---
+
+### Delete Post (Admin Only)
+**DELETE** `/posts/:id`
+
+Delete a blog post.
+
+**Headers:**
+```
+Authorization: Bearer <admin-token>
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Post deleted successfully."
+}
+```
+
+---
+
+## Team Endpoints
+
+### Get All Team Members
+**GET** `/team`
+
+Get all active team members.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "count": 3,
+  "data": [
+    {
+      "_id": "64f1a2b3c4d5e6f7g8h9i0j5",
+      "name": "Alex Carter",
+      "role": "Lead Technician",
+      "avatar": "https://i.pravatar.cc/100?img=12",
+      "bio": "Expert in Windows and Mac troubleshooting with 10+ years experience.",
+      "order": 1,
+      "isActive": true,
+      "socialLinks": {
+        "linkedin": "https://linkedin.com/in/alexcarter",
+        "twitter": "https://twitter.com/alexcarter"
+      },
+      "createdAt": "2023-09-01T10:00:00.000Z",
+      "updatedAt": "2023-09-01T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+---
+
+### Get Single Team Member
+**GET** `/team/:id`
+
+Get a single team member by ID.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "64f1a2b3c4d5e6f7g8h9i0j5",
+    "name": "Alex Carter",
+    "role": "Lead Technician",
+    "avatar": "https://i.pravatar.cc/100?img=12",
+    "bio": "Expert in Windows and Mac troubleshooting with 10+ years experience.",
+    "order": 1,
+    "isActive": true,
+    "socialLinks": {
+      "linkedin": "https://linkedin.com/in/alexcarter",
+      "twitter": "https://twitter.com/alexcarter"
+    },
+    "createdAt": "2023-09-01T10:00:00.000Z",
+    "updatedAt": "2023-09-01T10:00:00.000Z"
+  }
+}
+```
+
+---
+
+### Create Team Member (Admin Only)
+**POST** `/team`
+
+Create a new team member.
+
+**Headers:**
+```
+Authorization: Bearer <admin-token>
+```
+
+**Request Body:**
+```json
+{
+  "name": "Jane Smith",
+  "role": "Support Specialist",
+  "bio": "Specializes in customer support and technical assistance.",
+  "order": 4,
+  "socialLinks": {
+    "linkedin": "https://linkedin.com/in/janesmith",
+    "github": "https://github.com/janesmith"
+  }
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "64f1a2b3c4d5e6f7g8h9i0j6",
+    "name": "Jane Smith",
+    "role": "Support Specialist",
+    "avatar": "",
+    "bio": "Specializes in customer support and technical assistance.",
+    "order": 4,
+    "isActive": true,
+    "socialLinks": {
+      "linkedin": "https://linkedin.com/in/janesmith",
+      "github": "https://github.com/janesmith"
+    },
+    "createdAt": "2023-09-01T16:00:00.000Z",
+    "updatedAt": "2023-09-01T16:00:00.000Z"
+  }
+}
+```
+
+---
+
+### Update Team Member (Admin Only)
+**PUT** `/team/:id`
+
+Update an existing team member.
+
+**Headers:**
+```
+Authorization: Bearer <admin-token>
+```
+
+**Request Body:**
+```json
+{
+  "name": "Jane Smith",
+  "role": "Senior Support Specialist",
+  "bio": "Updated bio with more experience.",
+  "order": 2,
+  "isActive": true,
+  "socialLinks": {
+    "linkedin": "https://linkedin.com/in/janesmith",
+    "twitter": "https://twitter.com/janesmith"
+  }
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "64f1a2b3c4d5e6f7g8h9i0j6",
+    "name": "Jane Smith",
+    "role": "Senior Support Specialist",
+    "avatar": "",
+    "bio": "Updated bio with more experience.",
+    "order": 2,
+    "isActive": true,
+    "socialLinks": {
+      "linkedin": "https://linkedin.com/in/janesmith",
+      "twitter": "https://twitter.com/janesmith"
+    },
+    "createdAt": "2023-09-01T16:00:00.000Z",
+    "updatedAt": "2023-09-01T17:00:00.000Z"
+  }
+}
+```
+
+---
+
+### Delete Team Member (Admin Only)
+**DELETE** `/team/:id`
+
+Delete a team member.
+
+**Headers:**
+```
+Authorization: Bearer <admin-token>
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Team member deleted successfully."
+}
+```
+
+---
+
+## Contact Endpoints
+
+### Submit Contact Form
+**POST** `/contact`
+
+Submit a contact form message.
+
+**Request Body:**
+```json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "subject": "Need help with my computer",
+  "message": "My computer is running very slowly and I need assistance."
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "64f1a2b3c4d5e6f7g8h9i0j7",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "subject": "Need help with my computer",
+    "message": "My computer is running very slowly and I need assistance.",
+    "status": "new",
+    "ipAddress": "192.168.1.1",
+    "userAgent": "Mozilla/5.0...",
+    "createdAt": "2023-09-01T18:00:00.000Z",
+    "updatedAt": "2023-09-01T18:00:00.000Z"
+  },
+  "message": "Your message has been sent successfully. We will get back to you soon."
+}
+```
+
+---
+
+### Get All Contact Submissions (Admin Only)
+**GET** `/contact`
+
+Get all contact form submissions with pagination.
+
+**Headers:**
+```
+Authorization: Bearer <admin-token>
+```
+
+**Query Parameters:**
+- `page` (optional) - Page number (default: 1)
+- `limit` (optional) - Items per page (default: 20)
+- `status` (optional) - Filter by status: new, read, replied, closed
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "count": 5,
+  "pagination": {
+    "next": {
+      "page": 2,
+      "limit": 20
+    }
+  },
+  "data": [
+    {
+      "_id": "64f1a2b3c4d5e6f7g8h9i0j7",
+      "name": "John Doe",
+      "email": "john@example.com",
+      "subject": "Need help with my computer",
+      "message": "My computer is running very slowly and I need assistance.",
+      "status": "new",
+      "createdAt": "2023-09-01T18:00:00.000Z"
+    }
+  ]
+}
+```
+
+---
+
+### Get Single Contact (Admin Only)
+**GET** `/contact/:id`
+
+Get a single contact submission by ID.
+
+**Headers:**
+```
+Authorization: Bearer <admin-token>
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "64f1a2b3c4d5e6f7g8h9i0j7",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "subject": "Need help with my computer",
+    "message": "My computer is running very slowly and I need assistance.",
+    "status": "new",
+    "ipAddress": "192.168.1.1",
+    "userAgent": "Mozilla/5.0...",
+    "createdAt": "2023-09-01T18:00:00.000Z",
+    "updatedAt": "2023-09-01T18:00:00.000Z"
+  }
+}
+```
+
+---
+
+### Update Contact Status (Admin Only)
+**PUT** `/contact/:id`
+
+Update the status of a contact submission.
+
+**Headers:**
+```
+Authorization: Bearer <admin-token>
+```
+
+**Request Body:**
+```json
+{
+  "status": "read"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "64f1a2b3c4d5e6f7g8h9i0j7",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "subject": "Need help with my computer",
+    "message": "My computer is running very slowly and I need assistance.",
+    "status": "read",
+    "ipAddress": "192.168.1.1",
+    "userAgent": "Mozilla/5.0...",
+    "createdAt": "2023-09-01T18:00:00.000Z",
+    "updatedAt": "2023-09-01T19:00:00.000Z"
+  },
+  "message": "Contact status updated successfully."
+}
+```
+
+---
+
+### Delete Contact (Admin Only)
+**DELETE** `/contact/:id`
+
+Delete a contact submission.
+
+**Headers:**
+```
+Authorization: Bearer <admin-token>
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Contact deleted successfully."
+}
+```
+
+---
+
+## Health Check
+
+### Server Status
+**GET** `/health`
+
+Check if the server is running.
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Server is running",
+  "timestamp": "2023-09-01T20:00:00.000Z"
+}
+```
+
+---
+
+## Error Responses
+
+All error responses follow this format:
+
+```json
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human readable error message",
+    "details": {} // Optional additional details
+  }
+}
+```
+
+### Common Error Codes:
+- `VALIDATION_ERROR` - Input validation failed
+- `INVALID_CREDENTIALS` - Wrong email/password
+- `USER_EXISTS` - Email already registered
+- `INVALID_TOKEN` - Invalid or expired JWT token
+- `ACCESS_DENIED` - Insufficient permissions
+- `RESOURCE_NOT_FOUND` - Requested resource not found
+- `TOO_MANY_REQUESTS` - Rate limit exceeded
+- `SERVER_ERROR` - Internal server error
+
+### HTTP Status Codes:
+- `200` - Success
+- `201` - Created
+- `400` - Bad Request
+- `401` - Unauthorized
+- `403` - Forbidden
+- `404` - Not Found
+- `429` - Too Many Requests
+- `500` - Internal Server Error
+
+---
+
+## Rate Limiting
+
+- **General API**: 100 requests per 15 minutes per IP
+- **Authentication**: 5 requests per 15 minutes per IP
+- **Contact Form**: 3 submissions per hour per IP
+
+---
+
+## Sample Data
+
+The API includes seeded data:
+- **Admin User**: `admin@5dollarclub.com` / `admin123`
+- **Sample Team Members**: Alex Carter, Jordan Lee, Taylor Morgan
+- **Sample Blog Posts**: 3 posts with different topics
+
+---
+
+## Testing the API
+
+You can test the API using tools like:
+- **Postman** - Import the endpoints and test
+- **curl** - Command line testing
+- **Thunder Client** - VS Code extension
+- **Insomnia** - API testing tool
+
+### Example curl commands:
+
+**Register a user:**
+```bash
+curl -X POST http://localhost:3001/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"John Doe","email":"john@example.com","password":"password123"}'
+```
+
+**Get all posts:**
+```bash
+curl -X GET http://localhost:3001/api/v1/posts
+```
+
+**Submit contact form:**
+```bash
+curl -X POST http://localhost:3001/api/v1/contact \
+  -H "Content-Type: application/json" \
+  -d '{"name":"John Doe","email":"john@example.com","subject":"Help needed","message":"My computer is slow"}'
+```
